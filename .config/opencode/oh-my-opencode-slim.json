@@ -1,104 +1,175 @@
 {
   "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
-  "preset": "opencode-mix",
+  "preset": "personal",
   "disabled_agents": [],
   "presets": {
-    "opencode-mix": {
+    "personal": {
       "orchestrator": {
-        "model": "opencode-go/deepseek-v4-pro",
-        "variant": "max",
-        "skills": [
-          "*"
+        "model": [
+          "openai/gpt-6-luna",
+          "opencode-go/deepseek-v4.1-flash",
+          "openrouter/deepseek/deepseek-v4.1-flash",
+          "opencode/deepseek-v4.1-flash-free"
         ],
-        "mcps": [
-          "*",
-          "!context7"
-        ]
+        "skills": ["*"],
+        "mcps": ["*", "!context7"]
       },
       "oracle": {
-        "model": "opencode-go/glm-5.2",
-        "variant": "high",
-        "skills": [
-          "simplify"
+        "model": [
+          "openai/gpt-5.6-terra",
+          "opencode-go/kimi-k2.7-code",
+          "openrouter/deepseek/deepseek-v4.1-flash",
+          "opencode/deepseek-v4.1-flash-free"
         ],
+        "skills": ["simplify"],
         "mcps": []
       },
       "council": {
-        "model": "opencode-go/glm-5.2",
+        "model": [
+          "openai/gpt-6-luna",
+          "opencode-go/deepseek-v4.1-flash",
+          "openrouter/deepseek/deepseek-v4.1-flash",
+          "opencode/glm-5.3-flash-free"
+        ],
         "skills": [],
         "mcps": []
       },
       "librarian": {
-        "model": "github-copilot/claude-haiku-4.5",
+        "model": [
+          "opencode/glm-5.3-flash-free",
+          "openai/gpt-5.6-luna",
+          "opencode/nemotron-3.5-lightning-free"
+        ],
         "skills": [],
-        "mcps": [
-          "websearch",
-          "context7",
-          "grep_app",
-          "brave-search"
-        ]
+        "mcps": ["context7", "gh_grep"]
       },
       "explorer": {
-        "model": "github-copilot/claude-haiku-4.5",
+        "model": [
+          "opencode/deepseek-v4.1-flash-free",
+          "opencode/glm-5.3-flash-free",
+          "opencode/nemotron-3.5-lightning-free"
+        ],
         "skills": [],
         "mcps": []
       },
       "designer": {
-        "model": "opencode-go/kimi-k2.6",
-        "variant": "medium",
-        "skills": [
-          "agent-browser"
+        "model": [
+          "openai/gpt-5.6-luna",
+          "opencode/nemotron-3.5-super-vl-free"
         ],
+        "skills": ["agent-browser"],
         "mcps": []
       },
       "fixer": {
-        "model": "opencode/deepseek-v4-flash-free",
-        "variant": "high",
+        "model": [
+          "openai/gpt-5.6-terra",
+          "opencode-go/kimi-k2.7-code",
+          "openrouter/deepseek/deepseek-v4.1-flash",
+          "opencode/deepseek-v4.1-flash-free"
+        ],
         "skills": [],
         "mcps": []
       },
       "observer": {
-        "model": "opencode-go/kimi-k2.6",
+        "model": [
+          "openai/gpt-5.6-luna",
+          "opencode/nemotron-3.5-super-vl-free"
+        ],
         "skills": [],
         "mcps": []
       },
       "reviewer-primary": {
-        "model": "opencode/deepseek-v4-flash-free",
+        "model": [
+          "openai/gpt-5.6-terra",
+          "opencode/glm-5.3-flash-free"
+        ],
         "skills": [],
         "mcps": []
       },
       "reviewer-secondary": {
-        "model": "opencode/big-pickle",
+        "model": [
+          "opencode/mimo-v2.6-flash-free",
+          "opencode/glm-5.3-flash-free",
+          "opencode/deepseek-v4.1-flash-free"
+        ],
+        "skills": [],
+        "mcps": []
+      }
+    },
+    "work": {
+      "orchestrator": {
+        "model": "iobonzai/claude-sonnet-5-5",
+        "skills": ["*"],
+        "mcps": ["*", "!context7"]
+      },
+      "oracle": {
+        "model": "iobonzai/claude-opus-5-5",
+        "skills": ["simplify"],
+        "mcps": []
+      },
+      "council": {
+        "model": "iobonzai/claude-opus-5-5",
+        "skills": [],
+        "mcps": []
+      },
+      "librarian": {
+        "model": "iobonzai/claude-haiku-5-5",
+        "skills": [],
+        "mcps": ["context7", "gh_grep"]
+      },
+      "explorer": {
+        "model": ["iobonzai/claude-haiku-5-5", "iobonzai/gemini-3.5-flash-lite"],
+        "skills": [],
+        "mcps": []
+      },
+      "designer": {
+        "model": "iobonzai/claude-sonnet-5-5",
+        "skills": ["agent-browser"],
+        "mcps": []
+      },
+      "fixer": {
+        "model": "iobonzai/gpt-5.6",
+        "skills": [],
+        "mcps": []
+      },
+      "observer": {
+        "model": "iobonzai/gemini-3.5-flash-lite",
+        "skills": [],
+        "mcps": []
+      },
+      "reviewer-primary": {
+        "model": "iobonzai/glm-5",
+        "skills": [],
+        "mcps": []
+      },
+      "reviewer-secondary": {
+        "model": "iobonzai/devstral-2-123b",
         "skills": [],
         "mcps": []
       }
     }
   },
   "council": {
-    "default_preset": "free-pool",
+    "default_preset": "pool{env:OC_COUNCIL_SUFFIX}",
     "presets": {
-      "free-pool": {
-        "copilot": {
-          "model": "github-copilot/claude-haiku-4.5"
-        },
-        "gpt-mini": {
-          "model": "github-copilot/gpt-5-mini"
-        },
-        "zen-flash": {
-          "model": "opencode/deepseek-v4-flash-free"
-        },
-        "big-pickle": {
-          "model": "opencode/big-pickle"
-        }
+      "pool": {
+        "openai": { "model": ["openai/gpt-5.6-terra", "opencode-go/deepseek-v4.1-flash", "opencode/nemotron-3.5-lightning-free"] },
+        "glm": { "model": "opencode/glm-5.3-flash-free" },
+        "mimo": { "model": "opencode/mimo-v2.6-flash-free" },
+        "deepseek": { "model": "opencode/deepseek-v4.1-flash-free" }
+      },
+      "pool-work": {
+        "claude": { "model": "iobonzai/claude-sonnet-5-5" },
+        "gpt": { "model": "iobonzai/gpt-5.6" },
+        "gemini": { "model": "iobonzai/gemini-3.5-flash-lite" },
+        "glm": { "model": "iobonzai/glm-5" }
       }
-    },
-    "timeout": 90000,
-    "councillor_execution_mode": "parallel",
-    "councillor_retries": 1
+    }
+  },
+  "webfetch": {
+    "enabled": true
   },
   "fallback": {
-    "enabled": true,
-    "timeoutMs": 60000,
-    "retryDelayMs": 500
+    "enabled": true
   }
 }
