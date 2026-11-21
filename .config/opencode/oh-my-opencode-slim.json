@@ -7,7 +7,7 @@
       "orchestrator": {
         "model": [
           "openai/gpt-6-luna",
-          "opencode-go/deepseek-v4.1-flash",
+          "opencode-go/kimi-k2.7-code",
           "openrouter/deepseek/deepseek-v4.1-flash",
           "opencode/deepseek-v4.1-flash-free"
         ],
@@ -27,16 +27,16 @@
       "council": {
         "model": [
           "openai/gpt-6-luna",
-          "opencode-go/deepseek-v4.1-flash",
+          "opencode-go/kimi-k2.7-code",
           "openrouter/deepseek/deepseek-v4.1-flash",
-          "opencode/glm-5.3-flash-free"
+          "opencode/deepseek-v4.1-flash-free"
         ],
         "skills": [],
         "mcps": []
       },
       "librarian": {
         "model": [
-          "opencode/glm-5.3-flash-free",
+          "opencode/deepseek-v4.1-flash-free",
           "openai/gpt-5.6-luna",
           "opencode/nemotron-3.5-lightning-free"
         ],
@@ -46,7 +46,7 @@
       "explorer": {
         "model": [
           "opencode/deepseek-v4.1-flash-free",
-          "opencode/glm-5.3-flash-free",
+          "opencode/mimo-v2.6-flash-free",
           "opencode/nemotron-3.5-lightning-free"
         ],
         "skills": [],
@@ -81,7 +81,7 @@
       "reviewer-primary": {
         "model": [
           "openai/gpt-5.6-terra",
-          "opencode/glm-5.3-flash-free"
+          "opencode/deepseek-v4.1-flash-free"
         ],
         "skills": [],
         "mcps": []
@@ -89,7 +89,7 @@
       "reviewer-secondary": {
         "model": [
           "opencode/mimo-v2.6-flash-free",
-          "opencode/glm-5.3-flash-free",
+          "opencode/hy4-flash-free",
           "opencode/deepseek-v4.1-flash-free"
         ],
         "skills": [],
@@ -153,8 +153,8 @@
     "default_preset": "pool{env:OC_COUNCIL_SUFFIX}",
     "presets": {
       "pool": {
-        "openai": { "model": ["openai/gpt-5.6-terra", "opencode-go/deepseek-v4.1-flash", "opencode/nemotron-3.5-lightning-free"] },
-        "glm": { "model": "opencode/glm-5.3-flash-free" },
+        "openai": { "model": ["openai/gpt-5.6-terra", "opencode-go/kimi-k2.7-code", "opencode/nemotron-3.5-lightning-free"] },
+        "glm": { "model": "opencode/hy4-flash-free" },
         "mimo": { "model": "opencode/mimo-v2.6-flash-free" },
         "deepseek": { "model": "opencode/deepseek-v4.1-flash-free" }
       },
