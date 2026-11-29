@@ -1,12 +1,12 @@
-tap "nikitabobko/tap"
+tap "nikitabobko/tap", trusted: true
 tap "0xGurg/distillery", "https://github.com/0xGurg/distillery.git"
-tap "felixkratz/formulae"
-tap "rtk-ai/tap"
-tap "supabase/tap"
+tap "felixkratz/formulae",  trusted: true
+tap "rtk-ai/tap",  trusted: true
+tap "supabase/tap",  trusted: true
 
-brew "FelixKratz/formulae/sketchybar"
-brew "FelixKratz/formulae/borders"
-brew "supabase/tap/supabase"
+brew "FelixKratz/formulae/sketchybar",  trusted: true
+brew "FelixKratz/formulae/borders",  trusted: true
+brew "supabase/tap/supabase",  trusted: true
 
 brew "gh"
 brew "git"
@@ -24,7 +24,6 @@ brew "ripgrep"
 brew "rtk-ai/tap/rtk"
 brew "lazygit"
 brew "btop"
-brew "ollama"
 brew "opencode"
 brew "macmon"
 brew "atuin"
@@ -42,11 +41,12 @@ brew "bash"
 brew "tree-sitter-cli"
 brew "go"
 brew "cloudflared"
-brew "wrangler"
+brew "cloudflare-wrangler"
+
+# go "github.com/shivamstaq/ccview"
 
 cask "brave-browser"
 cask "firefox@developer-edition"
-cask "microsoft-edge"
 cask "google-chrome"
 cask "raycast"
 cask "ghostty"
@@ -54,11 +54,17 @@ cask "font-hack-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-sf-pro"
 cask "sf-symbols"
+cask "colemak-dh"
 cask "nikitabobko/tap/aerospace"
 cask "bitwarden"
 cask "spotify"
 cask "whatsapp"
 cask "caffeine"
-cask "blitz-gg"
 cask "antigravity"
 cask "cursor-cli"
+cask "claude-code"
+# cask "jhlee0409/tap/claude-code-history-viewer", trusted: true
+cask "steam"
+cask "discord"
+cask "obsidian"
+cask "the-unarchiver"
