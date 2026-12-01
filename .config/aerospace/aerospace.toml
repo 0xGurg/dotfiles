@@ -1,4 +1,8 @@
+config-version = 2
+
 after-startup-command = ['exec-and-forget sketchybar']
+
+persistent-workspaces = ['1', '2', '3', '4', '5']
 
 # Notify Sketchybar about workspace change
 exec-on-workspace-change = [
@@ -217,7 +221,7 @@ t = 'exec-and-forget open -a /Applications/Ghostty.app'
 v = 'exec-and-forget open -a /Applications/Cursor.app'
 s = 'exec-and-forget open -a /Applications/Spotify.app'
 w = 'exec-and-forget open -a /Applications/WhatsApp.app'
-return = 'layout floating tiling'
+enter = 'layout floating tiling'
 
 [workspace-to-monitor-force-assignment]
 1 = 'main'

@@ -6,16 +6,22 @@
 # Raycast binary exports
 .config/raycast/*.rayconfig
 
+# Raycast runtime state (node compile cache, extension store, AI indexes)
+.config/raycast/node-compile-cache/
+.config/raycast/extensions/
+.config/raycast/ai/
+
+# Neon CLI anonymous telemetry id
+.config/neon/anonymous_id
+
 # Local/sensitive app data (Linux)
 .config/BraveSoftware/
 .config/dconf/
 .config/pulse/
 .config/rclone/
 
-# OpenCode quota data
-.config/opencode/opencode-quota/opencode-go.json
-.config/opencode/opencode-quota/accounts/
-.config/opencode/opencode-quota/active-account
+# OpenCode local service credentials + dependencies
+.config/opencode/service.json
 .config/opencode/node_modules/
 
 # Sanity CLI config (auto-generated telemetry/auth settings)
@@ -23,6 +29,13 @@
 
 # GitHub CLI hosts file (may contain auth token if logged in via token)
 .config/gh/hosts.yml
+
+# GitHub Copilot auth token (copilot.lua / copilot.vim)
+.config/github-copilot/
+
+# Playwright MCP session logs and page snapshots
+.config/opencode/.playwright-mcp/
+.playwright-mcp/
 
 # Zsh history and cache (at $HOME level)
 .zsh_history

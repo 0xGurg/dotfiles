@@ -100,7 +100,6 @@ packages = [
   "bitwarden-cli",
   "flatpak",
   "nautilus",
-  "steam",
 
   # Gaming
   "gamemode",
@@ -110,7 +109,8 @@ packages = [
   "wine-staging",
   "winetricks",
   "lutris",
-
+  "boosteroid",
+  "steam",
   # Monitoring
   "smartmontools",
 

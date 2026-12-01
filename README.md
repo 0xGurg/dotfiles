@@ -100,7 +100,7 @@ This enrolls your keys (including Microsoft keys with `-m` for hardware compatib
 | **Zoxide** | Smart directory jumper (`z`, `zi`) | Both |
 | **Atuin** | Shell history database with sync | Both |
 | **Ollama** | Local LLM runner | Both |
-| **OpenCode** | AI coding assistant (shared OpenCode Go account) | Both |
+| **OpenCode** | AI coding assistant (OpenAI + Zen free for personal, IOBonzai for work) | Both |
 | **AeroSpace** | Window tiling manager | macOS |
 | **SketchyBar** | Custom macOS status bar | macOS |
 | **Hyprland** | Wayland compositor / tiling WM | Arch |
@@ -239,58 +239,39 @@ python3 scripts/inject-secrets.py
 
 | Variable | Purpose |
 |----------|---------|
-| `OPENCODE_GO_WORKSPACE_ID_PRIMARY` | Primary OpenCode Go workspace ID for quota tracking |
-| `OPENCODE_GO_WORKSPACE_ID_SECONDARY` | Secondary OpenCode Go workspace ID (optional second account) |
-| `OPENCODE_GO_API_KEY_PRIMARY` | Primary OpenCode Go API key (`/workspace/<id>/keys`) |
-| `OPENCODE_GO_API_KEY_SECONDARY` | Secondary OpenCode Go API key |
-| `BRAVE_API_KEY` | Brave Search API key (used by OpenCode Librarian agent) |
+| `IOBONZAI_API_KEY` | IOBonzai LiteLLM gateway key (OpenCode `work` preset) |
 | `SANITY_AUTH_TOKEN` | Sanity CMS authentication |
 
-> **Note:** The OpenCode Go auth cookie is **not** in `.env`. It's stored in
-> `~/.config/opencode/opencode-quota/opencode-go.json` (gitignored) and managed
-> by the refresh script — see below.
-
-## 🤖 OpenCode Go Setup
+## 🤖 OpenCode Setup
 
 This repo includes a shared [OpenCode](https://opencode.ai) configuration with the
 [oh-my-opencode-slim](https://github.com/oh-my-opencode/oh-my-opencode-slim) agent
-orchestration plugin and [opencode-quota](https://github.com/slkiser/opencode-quota)
-for usage tracking.
+orchestration plugin.
 
-### Auth Cookie
+### Presets
 
-OpenCode Go requires an auth cookie for quota tracking. To set it up or refresh it:
+Two profiles, picked by shell alias:
 
-```bash
-ocgo
-```
+| Alias | Preset | Providers |
+|-------|--------|-----------|
+| `oc` / `occ` | `personal` (default) | Fallback chains: OpenAI (ChatGPT Go) → OpenCode Go → free Zen (`opencode/*-free`) |
+| `ocw` / `ocwc` | `work` | IOBonzai only, enforced by `profiles/work/opencode.json` (`enabled_providers`) |
 
-This extracts the `auth` cookie from your browser and saves it to
-`opencode-quota/opencode-go.json`. Run it again when the cookie expires.
+- Personal chains live in `oh-my-opencode-slim.json`. OpenAI is first so the
+  ChatGPT quota is drained before Go usage; explorer falls back to the
+  highest-limit Go models (DeepSeek V4.1 Flash, MiMo V2.6 Flash).
+- `ocw` runs `opencode --standalone` because the shared background service does not
+  see per-invocation env vars (`OPENCODE_CONFIG`, `OH_MY_OPENCODE_SLIM_PRESET`,
+  `OC_COUNCIL_SUFFIX`).
+- The council pool is `pool` for personal and `pool-work` for work.
 
-**Two accounts:** workspace IDs and API keys live in `.env`. Switching with
-`ocgo-primary` / `ocgo-secondary` updates quota config **and** the OpenCode Go
-provider key in `~/.local/share/opencode/auth.json`. Dashboard cookies are saved
-per account under `opencode-quota/accounts/`.
+### Providers
 
-```bash
-ocgo-primary                  # refresh + switch to primary + show quota
-ocgo-secondary                # refresh + switch to secondary + show quota
-ocgo-status                   # check both accounts
-ocgo switch primary           # switch only (no browser refresh)
-```
-
-Log into the target account before running `ocgo-primary` (Brave) or
-`ocgo-secondary` (Chrome) if the cookie needs refreshing.
-
-| Flag / command | Purpose |
-|------|---------|
-| `primary`, `secondary`, `ocgo-primary`, `ocgo-secondary` | Refresh if needed, switch quota + provider API key, show quota |
-| `--check` | Check if current cookie is valid without refreshing |
-| `--force` | Force refresh even if the cookie is still valid |
-| `--account primary\|secondary` | Target a specific account for refresh/check |
-| `switch primary\|secondary` | Activate a saved cookie without browser refresh |
-| `status`, `ocgo-status` | Check status of both accounts |
+- **openai** — logs in via ChatGPT account (`/connect` in the TUI).
+- **opencode-go** — [OpenCode Go](https://opencode.ai/go) subscription (5h + monthly limits).
+- **opencode** (Zen) — free-tier models end in `-free`; paid models bill against the
+  Zen credit balance, so personal chains only use `-free` Zen models.
+- **iobonzai** — OpenAI-compatible gateway; needs `IOBONZAI_API_KEY` from `.env`.
 
 ## 📝 Notes
 
@@ -298,7 +279,6 @@ Log into the target account before running `ocgo-primary` (Brave) or
 - **XDG Base Directory**: Follows `~/.config` standard
 - **Stow-based**: Uses GNU Stow for symlink management
 - **Git-tracked**: All configs versioned for easy restoration
-- **Shared account**: OpenCode Go is shared — use `/quota` in OpenCode to check usage
 - **Cross-OS configs** are harmless since applications only read their own configuration files
 
 ## 📖 Detailed Documentation
