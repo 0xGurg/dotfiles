@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
 import "components"
+import "services" as Svc
 
 ShellRoot {
-    // Multi-monitor: one TopBar per screen, SidePanel on primary screen only
-
+    // Top bar per screen
     Variants {
         model: Quickshell.screens
 
@@ -12,12 +12,16 @@ ShellRoot {
             required property var modelData
             screen: modelData
         }
-
-    // Side panel only on the primary monitor
-    SidePanel {
-        required property var modelData
-        visible: modelData.isPrimary
-        screen: modelData
     }
+
+    // Side panel — only primary screen
+    Variants {
+        model: Quickshell.screens
+
+        SidePanel {
+            required property var modelData
+            visible: Svc.GlobalStates.sidePanelOpen
+            screen: modelData
+        }
     }
 }

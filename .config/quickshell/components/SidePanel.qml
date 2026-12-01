@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import "../colors.qml" as C
+import Quickshell.Wayland
+import "../services" as Svc
 
 PanelWindow {
   id: sidePanel
-  required property var screen
 
   anchors {
     right: true
@@ -15,15 +15,14 @@ PanelWindow {
   }
 
   implicitWidth: 340
-  screen: sidePanel.screen
-  color: C.bg
-  namespace: "quickshell:sidebar"
+  color: Svc.Colors.bg
+  WlrLayershell.namespace: "quickshell:sidebar"
 
     // Border at left edge
     Rectangle {
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
         width: 1
-        color: C.border
+        color: Svc.Colors.border
     }
 
     ColumnLayout {
@@ -40,11 +39,11 @@ PanelWindow {
                 id: panelClock
                 Layout.alignment: Qt.AlignHCenter
                 font {
-                    family: C.fontFamily
+                    family: Svc.Colors.fontFamily
                     pixelSize: 42
                     bold: true
                 }
-                color: C.fg
+                color: Svc.Colors.fg
 
                 Timer {
                     interval: 1000
@@ -59,10 +58,10 @@ PanelWindow {
                 id: panelDate
                 Layout.alignment: Qt.AlignHCenter
                 font {
-                    family: C.fontFamily
+                    family: Svc.Colors.fontFamily
                     pixelSize: 14
                 }
-                color: C.fgDim
+                color: Svc.Colors.fgDim
                 text: Qt.formatDateTime(new Date(), "dddd, MMMM d")
             }
         }
@@ -71,7 +70,7 @@ PanelWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: C.border
+            color: Svc.Colors.border
         }
 
         // System Stats
@@ -82,25 +81,25 @@ PanelWindow {
             Text {
                 text: "System"
                 font {
-                    family: C.fontFamily
+                    family: Svc.Colors.fontFamily
                     pixelSize: 11
                     bold: true
                 }
-                color: C.fgMuted
+                color: Svc.Colors.fgMuted
             }
 
             StatRow {
                 label: "CPU"
                 value: cpuUsage
                 icon: " "
-                accentColor: C.blue
+                accentColor: Svc.Colors.blue
             }
 
             StatRow {
                 label: "RAM"
                 value: memUsage
                 icon: " "
-                accentColor: C.cyan
+                accentColor: Svc.Colors.cyan
             }
         }
 
@@ -108,7 +107,7 @@ PanelWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: C.border
+            color: Svc.Colors.border
         }
 
         // Quick Launchers
@@ -119,11 +118,11 @@ PanelWindow {
             Text {
                 text: "Quick Launch"
                 font {
-                    family: C.fontFamily
+                    family: Svc.Colors.fontFamily
                     pixelSize: 11
                     bold: true
                 }
-                color: C.fgMuted
+                color: Svc.Colors.fgMuted
             }
 
             QuickLaunch {
@@ -187,18 +186,16 @@ PanelWindow {
         command: ["grep", "-E", "^(MemTotal|MemAvailable):", "/proc/meminfo"]
 
         stdout: SplitParser {
+            property int _memTotal: 0
+            property int _memAvail: 0
+
             onRead: data => {
-                var lines = data.trim().split("\n")
-                var total = 0, avail = 0
-                for (var i = 0; i < lines.length; i++) {
-                    var m = lines[i].match(/(\d+)/)
-                    if (m) {
-                        if (lines[i].indexOf("MemTotal") >= 0) total = parseInt(m[1])
-                        else if (lines[i].indexOf("MemAvailable") >= 0) avail = parseInt(m[1])
-                    }
-                }
-                if (total > 0) {
-                    sidePanel.memUsage = Math.round(100 * (total - avail) / total) + "%"
+                var m = data.match(/(\d+)/)
+                if (!m) return
+                if (data.indexOf("MemTotal") >= 0) _memTotal = parseInt(m[1])
+                else if (data.indexOf("MemAvailable") >= 0) _memAvail = parseInt(m[1])
+                if (_memTotal > 0 && _memAvail > 0) {
+                    sidePanel.memUsage = Math.round(100 * (_memTotal - _memAvail) / _memTotal) + "%"
                 }
             }
         }

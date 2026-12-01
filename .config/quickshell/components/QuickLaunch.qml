@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../colors.qml" as C
+import "../services" as Svc
 
 Rectangle {
     id: root
@@ -12,7 +12,7 @@ Rectangle {
     Layout.fillWidth: true
     height: 36
     radius: 6
-    color: mouseArea.containsMouse ? C.bgHighlight : "transparent"
+    color: mouseArea.containsMouse ? Svc.Colors.bgHighlight : "transparent"
 
     RowLayout {
         anchors.fill: parent
@@ -21,14 +21,14 @@ Rectangle {
 
         Text {
             text: icon
-            font { family: C.fontFamily; pixelSize: 15 }
-            color: C.fgDim
+            font { family: Svc.Colors.fontFamily; pixelSize: 15 }
+            color: Svc.Colors.fgDim
         }
 
         Text {
             text: label
-            font { family: C.fontFamily; pixelSize: 13 }
-            color: C.fg
+            font { family: Svc.Colors.fontFamily; pixelSize: 13 }
+            color: Svc.Colors.fg
         }
     }
 
