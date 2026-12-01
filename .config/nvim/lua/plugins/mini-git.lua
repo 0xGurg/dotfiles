@@ -1,6 +1,5 @@
 return {
-	'echasnovski/mini.nvim',
-	name = 'mini.git',
+	'echasnovski/mini-git',
 	version = '*',
 	config = function()
 		require('mini.git').setup({

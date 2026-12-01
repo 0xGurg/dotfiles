@@ -1,6 +1,5 @@
 return {
-	'echasnovski/mini.nvim',
-	name = 'mini.diff',
+	'echasnovski/mini.diff',
 	version = '*',
 	config = function()
 		require('mini.diff').setup({

@@ -2,7 +2,7 @@ return {
 	'folke/sidekick.nvim',
 	event = 'VeryLazy',
 	opts = {
-		-- NES (Next Edit Suggestions) - Disable since we're using minuet-ai
+		-- NES (Next Edit Suggestions) - Disable since we're using Copilot via blink
 		nes = {
 			enabled = false,
 		},

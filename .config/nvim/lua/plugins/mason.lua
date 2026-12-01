@@ -13,6 +13,17 @@ return {
 					border = 'rounded',
 				},
 			})
+
+			-- Formatters used by conform.nvim (mason-lspconfig only installs LSP servers)
+			local registry = require('mason-registry')
+			registry.refresh(function()
+				for _, name in ipairs({ 'prettierd', 'stylua' }) do
+					local ok, pkg = pcall(registry.get_package, name)
+					if ok and not pkg:is_installed() then
+						pkg:install()
+					end
+				end
+			end)
 		end
 	},
 	{

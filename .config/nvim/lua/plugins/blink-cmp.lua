@@ -2,6 +2,7 @@ return {
 	'saghen/blink.cmp',
 	dependencies = {
 		'echasnovski/mini.snippets',
+		'fang2hou/blink-copilot',
 	},
 	version = 'v0.*',
 	opts = {
@@ -26,15 +27,15 @@ return {
 			preset = 'mini_snippets',
 		},
 		sources = {
-			default = { 'lsp', 'path', 'snippets', 'buffer', 'minuet' },
+			default = { 'lsp', 'path', 'snippets', 'buffer', 'copilot' },
 			providers = {
 				snippets = {
 					min_keyword_length = 1,
 					score_offset = 5, -- Higher priority to show snippets
 				},
-				minuet = {
-					name = 'minuet',
-					module = 'minuet.blink',
+				copilot = {
+					name = 'copilot',
+					module = 'blink-copilot',
 					score_offset = 8, -- Higher priority for AI completions
 					async = true,
 				},

@@ -24,7 +24,7 @@ nvim/
         ├── lazygit.lua             # LazyGit integration
         ├── mason.lua               # LSP server management
         ├── mini-*.lua              # Mini.nvim plugins (20+ modules)
-        ├── minuet-ai.lua           # AI completion
+        ├── copilot.lua             # AI completion (GitHub Copilot)
         ├── neotest.lua             # Testing framework
         ├── noice.lua               # UI enhancement (command palette)
         ├── nvim-ts-autotag.lua     # Auto-close HTML tags
@@ -214,7 +214,7 @@ A collection of small, independent, fast Lua modules:
 - **noice.nvim** - Enhanced UI (command palette)
 - **neotest** - Testing framework (Jest, Vitest)
 - **render-markdown.nvim** - Beautiful markdown rendering
-- **minuet-ai** - AI-powered completion
+- **copilot.lua** - GitHub Copilot completion (via blink-copilot)
 
 ## 🔧 Technical Details
 

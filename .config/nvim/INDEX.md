@@ -63,8 +63,8 @@ All plugins are auto-loaded by lazy.nvim from this directory.
 
 | File | Plugin | Purpose |
 |------|--------|---------|
-| `blink-cmp.lua` | blink.cmp | • Rust-based completion engine<br>• Sources: LSP, path, snippets, buffer, minuet<br>• Tab/S-Tab navigation<br>• Ghost text enabled |
-| `minuet-ai.lua` | minuet-ai.nvim | • AI-powered completions<br>• Ollama local model (qwen2.5-coder:7b)<br>• Fast with small context window |
+| `blink-cmp.lua` | blink.cmp | • Rust-based completion engine<br>• Sources: LSP, path, snippets, buffer, copilot<br>• Tab/S-Tab navigation<br>• Ghost text enabled |
+| `copilot.lua` | copilot.lua | • GitHub Copilot completions<br>• Shown in blink.cmp via blink-copilot<br>• Copilot's own suggestion/panel UI disabled |
 | `mini-snippets.lua` | mini.snippets | Snippet expansion (used by blink.cmp) |
 | `mini-pairs.lua` | mini.pairs | Auto-pair brackets, quotes, etc. |
 | `mini-surround.lua` | mini.surround | Surround text objects (ys, ds, cs) |
@@ -234,7 +234,7 @@ All plugins are auto-loaded by lazy.nvim from this directory.
 - **mini.notify** must load first (priority = 1000) to capture all notifications
 - **mason.lua** configures LSP → uses `_G.setup_lsp_keymaps` from keymaps.lua
 - **blink-cmp.lua** depends on mini.snippets
-- **minuet-ai.lua** integrates with blink-cmp as a completion source
+- **copilot.lua** integrates with blink-cmp as a completion source (via blink-copilot)
 
 ---
 

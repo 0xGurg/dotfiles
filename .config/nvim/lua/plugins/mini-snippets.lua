@@ -97,7 +97,7 @@ return {
 				{ prefix = 'desc', desc = 'describe block', body = "describe('${1:description}', () => {\n\t${0}\n})" },
 				{ prefix = 'it', desc = 'it block', body = "it('${1:description}', () => {\n\t${0}\n})" },
 				{ prefix = 'ita', desc = 'it async', body = "it('${1:description}', async () => {\n\t${0}\n})" },
-				{ prefix = 'exp', desc = 'expect', body = 'expect(${1:value}).${2:toBe}(${0})' },
+				{ prefix = 'ex', desc = 'expect', body = 'expect(${1:value}).${2:toBe}(${0})' },
 			},
 		})
 	end
