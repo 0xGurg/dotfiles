@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import "../colors.qml" as C
+import "../services" as Svc
 
 RowLayout {
     required property string label
@@ -13,29 +13,29 @@ RowLayout {
 
     Text {
         text: icon
-        font { family: C.fontFamily; pixelSize: 14 }
+        font { family: Svc.Colors.fontFamily; pixelSize: 14 }
         color: accentColor
     }
 
     Text {
         text: label
-        font { family: C.fontFamily; pixelSize: 13 }
-        color: C.fgDim
+        font { family: Svc.Colors.fontFamily; pixelSize: 13 }
+        color: Svc.Colors.fgDim
     }
 
     Item { Layout.fillWidth: true }
 
     Text {
         text: value
-        font { family: C.fontFamily; pixelSize: 13; bold: true }
-        color: C.fg
+        font { family: Svc.Colors.fontFamily; pixelSize: 13; bold: true }
+        color: Svc.Colors.fg
     }
 
     Rectangle {
         Layout.preferredWidth: 80
         Layout.preferredHeight: 4
         radius: 2
-        color: C.bgHighlight
+        color: Svc.Colors.bgHighlight
 
         Rectangle {
             anchors {
