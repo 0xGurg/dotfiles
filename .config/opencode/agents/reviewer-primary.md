@@ -1,8 +1,7 @@
 ---
 name: reviewer-primary
-description: Generic code reviewer. Invoke after @fixer completes implementation to catch anti-patterns, missing tests, and edge cases. Uses a free Zen reviewer model for a first independent review pass.
+description: Generic code reviewer. Invoke after @fixer completes implementation to catch anti-patterns, missing tests, and edge cases. Runs a first independent review pass; the model comes from the active OMO preset.
 mode: subagent
-model: opencode/deepseek-v4-flash-free
 permission:
   edit: deny
 ---

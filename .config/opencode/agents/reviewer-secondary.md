@@ -1,8 +1,7 @@
 ---
 name: reviewer-secondary
-description: Generic code reviewer. Invoke after @reviewer-primary for a second independent pass over anti-patterns, missing tests, and edge cases. Uses a separate free Zen reviewer model.
+description: Generic code reviewer. Invoke after @reviewer-primary for a second independent pass over anti-patterns, missing tests, and edge cases. Runs a separate pass; the model comes from the active OMO preset.
 mode: subagent
-model: opencode/big-pickle
 permission:
   edit: deny
 ---

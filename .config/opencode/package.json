@@ -1,7 +1,9 @@
 {
 	"packageManager": "pnpm@11.0.9",
 	"dependencies": {
-		"@opencode-ai/plugin": "1.17.8",
-		"@slkiser/opencode-quota": "^3.10.1"
+		"@opencode/plugin": "2.0.25"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.5"
 	}
 }
