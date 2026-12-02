@@ -139,6 +139,8 @@ Method: `rsync -aHAXS --delete --link-dest=<previous>` per Snapper config
 Retention: 10 backups per config
 Hardening: `ProtectSystem=strict`, `ProtectHome=read-only`,
 `ReadWritePaths=/srv/data`, `NoNewPrivileges=yes`
+Excluded: `/var/lib/flatpak` — regenerable with `flatpak install`, and its
+OSTree objects (mtime 0, same-size rewrites) defeat rsync's size+mtime check
 
 ### Restore verification
 

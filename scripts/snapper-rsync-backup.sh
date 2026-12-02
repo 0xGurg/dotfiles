@@ -123,6 +123,10 @@ backup_config() {
     --delete            # delete files in dest that no longer exist in source
     --numeric-ids
     --info=progress2
+    # Flatpak's OSTree object store is regenerable (flatpak install) and stores
+    # objects with mtime 0; a same-size rewrite is invisible to rsync's
+    # size+mtime heuristic, so backups kept stale copies of it.
+    --exclude=/var/lib/flatpak
   )
 
   if [[ -n "$link_dest" ]]; then
