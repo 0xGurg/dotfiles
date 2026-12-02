@@ -140,6 +140,17 @@ Retention: 10 backups per config
 Hardening: `ProtectSystem=strict`, `ProtectHome=read-only`,
 `ReadWritePaths=/srv/data`, `NoNewPrivileges=yes`
 
+### Restore verification
+
+Run 2026-12-02: latest root backup checksum-compared against its source snapshot
+(`rsync -aHAXcn --delete /.snapshots/<n>/snapshot/ /srv/data/snapper-backup/<ts>/`):
+
+- 242,765 files, **0 missing, 0 extra**
+- the only differing files (41) are `/var/lib/flatpak/repo/objects/*` — OSTree
+  objects stored with `mtime 0` whose content changed at the same size, so
+  rsync's size+mtime heuristic skipped them and kept the older copy
+- no user or system configuration files differed
+
 ```
 /srv/data/snapper-backup/           ← root snapshots
 /srv/data/home-snapper-backup/      ← home snapshots
