@@ -2,7 +2,7 @@
 	defaultBranch = main
 
 [user]
-	email = george.luis.pagarigan@gmail.com
+	email = george.luis@pagarigan.org
 	name = George Luis Pagarigan
 
 [pull]
@@ -43,3 +43,4 @@
 
 [gpg "ssh"]
 	defaultKeyCommand = ssh-add -L
+	allowedSignersFile = ~/.ssh/allowed_signers
