@@ -20,9 +20,14 @@
 .config/pulse/
 .config/rclone/
 
+# Python bytecode
+__pycache__/
+
 # OpenCode local service credentials + dependencies
 .config/opencode/service.json
 .config/opencode/node_modules/
+# Per-account quota state (opencode-go.json holds an API key)
+.config/opencode/opencode-quota/
 
 # Sanity CLI config (auto-generated telemetry/auth settings)
 .config/sanity/

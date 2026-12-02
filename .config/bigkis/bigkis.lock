@@ -1,11 +1,11 @@
 schema_version = 1
-generated_at   = "2026-07-29T09:53:57Z"
+generated_at   = "2026-12-02T17:06:37Z"
 
 [pacman.atuin]
-version = "18.18.1-1"
+version = "18.25.1-1"
 
 [pacman.avahi]
-version = "1:0.9rc5-1"
+version = "1:0.9rc5-2"
 
 [pacman.base]
 version = "3-3"
@@ -14,7 +14,7 @@ version = "3-3"
 version = "1-2"
 
 [pacman.bat]
-version = "0.26.1-2"
+version = "0.27.0-1"
 
 [pacman.bitwarden]
 version = "2026.3.1-2"
@@ -23,37 +23,40 @@ version = "2026.3.1-2"
 version = "2026.2.0-1"
 
 [pacman.bluez]
-version = "5.87-2"
+version = "5.88-1"
 
 [pacman.bluez-utils]
-version = "5.87-2"
+version = "5.88-1"
+
+[pacman.brightnessctl]
+version = "0.5.1-3"
 
 [pacman.btop]
-version = "1.4.7-1"
+version = "1.4.8-1"
 
 [pacman.btrfs-progs]
-version = "7.1-1"
+version = "7.3-1"
 
 [pacman.cifs-utils]
-version = "7.5-1"
+version = "7.9-1"
 
 [pacman.cmake]
-version = "4.4.1-1"
+version = "4.5.1-1"
 
 [pacman.discord]
-version = "1:1.0.151-1"
+version = "1:1.0.171-2"
 
 [pacman.efibootmgr]
 version = "18-4"
 
 [pacman.fastfetch]
-version = "2.66.0-1"
+version = "2.72.0-1"
 
-[pacman.firefox]
-version = "153.0.1-1"
+[pacman.firefox-developer-edition]
+version = "162.0b4-1"
 
 [pacman.flatpak]
-version = "1:1.18.0-1"
+version = "1:1.18.6-1"
 
 [pacman.fnm]
 version = "1.39.0-1"
@@ -62,40 +65,46 @@ version = "1.39.0-1"
 version = "1.8.2-3"
 
 [pacman.gamescope]
-version = "3.16.25-1"
+version = "3.17.0-1"
 
 [pacman.ghostty]
-version = "1.3.1-2"
+version = "1.4.0-2"
 
 [pacman.git]
-version = "2.55.0-1"
+version = "2.56.1-1"
 
 [pacman.grub]
-version = "2:2.14-1"
+version = "2:2.16-1"
 
 [pacman.grub-btrfs]
 version = "4.14-1"
 
 [pacman.hyprland]
-version = "0.56.1-2"
+version = "0.57.2-2"
 
 [pacman.inotify-tools]
-version = "4.25.9.0-1"
+version = "4.26.291-1"
 
 [pacman.intel-media-driver]
-version = "26.1.5-1"
+version = "26.3.5-1"
 
 [pacman.intel-ucode]
-version = "20260512-1"
+version = "20261110-1"
 
 [pacman.iwd]
-version = "3.12-1"
+version = "3.12-2"
+
+[pacman.jellyfin-server]
+version = "12.4-1"
+
+[pacman.jellyfin-web]
+version = "12.4-1"
 
 [pacman.jq]
 version = "1.8.2-1"
 
 [pacman.lazygit]
-version = "0.63.1-1"
+version = "0.67.0-1"
 
 [pacman.lib32-gamemode]
 version = "1.8.2-1"
@@ -104,112 +113,121 @@ version = "1.8.2-1"
 version = "0.8.4-1"
 
 [pacman.linux]
-version = "7.1.5.arch1-2"
+version = "7.3.6.arch1-2"
 
 [pacman.linux-firmware]
-version = "20260622-1"
+version = "20261124-1"
 
 [pacman.lutris]
-version = "0.5.22-2"
+version = "0.5.23-2"
 
 [pacman.mangohud]
 version = "0.8.4-1"
 
 [pacman.nautilus]
-version = "50.2.2-1"
+version = "51.2-1"
 
 [pacman.neovim]
-version = "0.12.4-1"
+version = "0.12.6-1"
 
 [pacman.noto-fonts]
-version = "1:2026.07.01-1"
+version = "1:2026.12.01-1"
 
 [pacman.noto-fonts-cjk]
 version = "20240730-1"
 
 [pacman.nvidia-open]
-version = "610.43.03-9"
+version = "620.73.04-3"
+
+[pacman.nvidia-prime]
+version = "1.0-6"
 
 [pacman.nvidia-utils]
-version = "610.43.03-5"
-
-[pacman.ollama]
-version = "0.32.5-1"
+version = "620.73.04-1"
 
 [pacman.opencode]
-version = "1.18.8-1"
+version = "2.4.3-1"
 
 [pacman.openssh]
-version = "10.4p1-3"
+version = "10.6p2-1"
 
 [pacman.pipewire]
-version = "1:1.6.8-1"
+version = "1:1.6.12-1"
 
 [pacman.pipewire-alsa]
-version = "1:1.6.8-1"
+version = "1:1.6.12-1"
 
 [pacman.pipewire-pulse]
-version = "1:1.6.8-1"
+version = "1:1.6.12-1"
+
+[pacman.playerctl]
+version = "2.4.1-5"
 
 [pacman.pnpm]
-version = "11.3.0-1"
+version = "12.24.0-1"
 
 [pacman.qt6-svg]
-version = "6.11.1-1"
+version = "6.12.1-1"
 
 [pacman.qt6-wayland]
-version = "6.11.1-1"
+version = "6.12.1-1"
+
+[pacman.quickshell]
+version = "0.3.2-1.1"
 
 [pacman.rclone]
-version = "1.74.4-1"
+version = "1.76.0-1"
 
 [pacman.ripgrep]
-version = "15.2.0-1"
+version = "16.0.0-1"
 
 [pacman.rsync]
-version = "3.4.4-1"
+version = "3.5.2-3"
 
 [pacman.samba]
-version = "2:4.24.5-1"
+version = "2:4.25.1-1"
 
 [pacman.sbctl]
-version = "0.18-1"
+version = "0.18-2"
 
 [pacman.shfmt]
-version = "3.13.1-1"
+version = "3.14.1-1"
 
 [pacman.smartmontools]
-version = "7.5-1"
+version = "7.5-2"
 
 [pacman.snapper]
-version = "0.13.1-2"
+version = "0.13.2-2"
 
 [pacman.starship]
-version = "1.26.0-1"
+version = "1.27.0-1"
 
 [pacman.steam]
-version = "1.0.0.87-1"
+version = "1.0.0.87-3"
 
 [pacman.stow]
 version = "2.4.1-1"
 
 [pacman.sudo]
-version = "1.9.17.p2-6"
+version = "1.9.17.p2-7"
 
 [pacman.ttf-hack-nerd]
-version = "3.4.0-2"
+version = "3.5.1-2"
 
 [pacman.ttf-jetbrains-mono-nerd]
-version = "3.4.0-2"
+version = "3.5.1-2"
 
 [pacman.ufw]
 version = "0.36.2-7"
 
+[pacman.uv]
+version = "0.13.12-1"
+
 [pacman.vulkan-intel]
-version = "1:26.1.5-1"
+version = "1:26.3.1-3"
 
 [pacman.wine-staging]
-version = "11.14-2"
+version = "11.23-1"
 
 [pacman.winetricks]
 version = "20260125-2"
@@ -218,10 +236,10 @@ version = "20260125-2"
 version = "1.0.20260223-1"
 
 [pacman.wireplumber]
-version = "0.5.15-1"
+version = "0.5.19-1"
 
 [pacman.xdg-desktop-portal-hyprland]
-version = "1.4.0-1"
+version = "1.5.0-2"
 
 [pacman.zoxide]
 version = "0.10.0-1"
@@ -242,18 +260,12 @@ version = "0.8.0-2"
 version = "0.8.0-1"
 
 [aur.brave-bin]
-version = "1:1.92.144-1"
-
-[aur.plex-media-server]
-version = "1.43.3.10828-1"
-
-[aur.quickshell-git]
-version = "0.3.0.r4.g4b4fca3-1"
+version = "1:1.100.59-1"
 
 [aur.zapzap]
-version = "7.1-1"
+version = "7.5.1-1"
 
 [flatpak."com.spotify.Client"]
-version = "1.2.92.147.g5b8f9367"
-commit  = "abf9251b20078af8b596fe0400afeda1adc7b029ee0cee30f5f3556a12059f94"
+version = "1.2.95.453.g0eeebbed"
+commit  = "c220ff3a3fea1408ad4d5133d692eacaa1ac2399ff0d3a20a56c5292cd991f8d"
 

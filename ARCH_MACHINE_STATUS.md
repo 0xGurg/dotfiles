@@ -1,8 +1,9 @@
 # Arch Machine Status
 
-> Last updated: 2026-05-26
+> Last updated: 2026-12-02
 >
-> Roles: personal workstation / gaming / NAS / Plex host
+> Roles: personal workstation / gaming / media server (Jellyfin) / LAN file
+> share (SMB on `/srv/data`)
 
 ## Hardware
 
@@ -21,7 +22,7 @@
 
 ## OS
 
-- Arch Linux, kernel `7.0.9-arch2-1`
+- Arch Linux, kernel `7.3.6-arch1-2`
 - Bootloader: GRUB
 - Filesystem: Btrfs
 - ESP at `/efi` (1G FAT32)
@@ -44,7 +45,7 @@ All with `compress=zstd:3`, `ssd`, `discard=async`, `space_cache=v2`.
 
 | Subvolume | Mountpoint | Purpose |
 |---|---|---|
-| top-level | `/srv/data` | Samba share, backups, media staging |
+| top-level | `/srv/data` | Backups + general bulk storage (no share) |
 
 Btrfs with `compress=zstd:3`, `discard=async`.
 
@@ -54,8 +55,6 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 
 - **Secure Boot**: enabled, custom keys via `sbctl` — all EFI binaries signed
 - **Firewall**: UFW active, default deny incoming / allow outgoing
-  - TCP 445 (SMB) allowed from `10.0.1.0/24` only
-- **User authentication**: Samba `security = user`, share protected by password
 
 ---
 
@@ -63,9 +62,21 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 
 - **Compositor**: Hyprland (Wayland)
 - **Terminal**: Ghostty
-- **NVIDIA driver**: `nvidia-open` 595.71.05, `nvidia-utils` + `lib32-nvidia-utils`
-- **Mesa**: 26.1.1 (Intel iGPU)
+- **NVIDIA driver**: `nvidia-open` 620.73.04, `nvidia-utils` + `lib32-nvidia-utils`
+- **Mesa**: 26.3.1 (Intel iGPU)
 - **Audio**: PipeWire + WirePlumber
+- **Screen sharing**: Discord → `xdg-desktop-portal-hyprland`; the picker is
+  `hyprland-share-picker`, linked against `libhyprtoolkit.so.7`
+
+### Known pitfalls
+
+- **AUR `-git` hypr libraries break repo binaries.** `hyprtoolkit-git` (pulled
+  in as a dependency of `hyprlauncher-git`) made `hyprland-share-picker`
+  segfault at startup (`Hyprtoolkit::IElement::setRepositioned`, SIGSEGV), so
+  screen sharing silently did nothing — no picker, no portal error. Fixed
+  2026-12-02 by removing `hyprlauncher-git` and restoring `hyprtoolkit` from
+  `extra`. `hyprutils-git` and `hyprwire-git` are still installed and
+  soname-compatible; do not let a `-git` rebuild of `hyprtoolkit` back in.
 
 ---
 
@@ -73,7 +84,6 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 
 | Service | State | Notes |
 |---|---|---|
-| `smb` + `nmb` | enabled, active | Samba share at `/srv/data`, valid user: `gurg` |
 | `ufw` | enabled, active | See firewall section above |
 | `snapper-timeline.timer` | enabled, active | Hourly root snapshots |
 | `snapper-cleanup.timer` | enabled, active | Prunes old root snapshots |
@@ -90,18 +100,23 @@ Backends: pacman, AUR (`yay`), Flatpak, pnpm.
 
 Apply with: `bigkis apply`
 
+Imperative exceptions (not declarative, must be reinstalled manually):
+
+- `rtk` — installed to `~/.local/bin` via its own script
+  (`curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh`)
+
 ---
 
 ## Snapshots and Backup
 
 ### Snapper — NVMe
 
-Only the `root` Snapper config currently exists.
+Both `root` and `home` Snapper configs exist.
 
 | Config | Subvolume | Snapshot path |
 |---|---|---|
 | `root` | `/` | `/.snapshots/N/snapshot` |
-| `home` | `/home` | pending — create `home` Snapper config |
+| `home` | `/home` | `/.snapshots/N/snapshot` |
 
 Snapshot retention on NVMe:
 
@@ -122,13 +137,13 @@ Retention: 10 backups per config
 
 ```
 /srv/data/snapper-backup/           ← root snapshots
-/srv/data/home-snapper-backup/      ← home snapshots (once home config exists)
+/srv/data/home-snapper-backup/      ← home snapshots
 ```
 
 ### What is protected
 
 - ✅ Root subvolume (system configs, packages, etc.)
-- ✅ `/home` — once `home` Snapper config is created
+- ✅ `/home`
 
 ### What is NOT protected
 
@@ -147,13 +162,37 @@ Retention: 10 backups per config
 
 ---
 
-## Samba
+## Media server (Jellyfin)
 
-- Share: `[data]` at `/srv/data`
-- Valid user: `gurg`
-- Security: user-level auth
-- SMB ports: TCP 445 (firewalled to LAN only)
-- Avahi/mDNS discovery: pending
+- Plex is still installed, enabled, and active — removal is pending, not done.
+  It runs with no libraries configured and the media dirs under `/srv/data`
+  are empty. Jellyfin replaces it.
+- Packages: `jellyfin-server`, `jellyfin-web` (both in `extra`) — declared in
+  bigkis, installed on the next `bigkis apply`.
+- Planned service: `sudo systemctl enable --now jellyfin`.
+- LAN access: UFW defaults to deny incoming, so allow TCP 8096 from
+  `10.0.1.0/24` or keep it localhost/reverse-proxy only.
+- Media location: TBD. `/srv/data` works and is ordinary storage, but it shares
+  the HDD with snapper backups — no quota separates the two.
+
+---
+
+## LAN file sharing (SMB)
+
+Kept on purpose: the machine is no longer a NAS, but `/srv/data` stays available
+to the LAN.
+
+- Services: `smb` + `nmb`, both enabled and active
+- Packages: `samba` + `avahi` declared in bigkis — **do not remove them**, or
+  `bigkis apply` will uninstall the share
+- Share: `[data]` → `/srv/data`, `valid users = gurg`, read/write
+- Config: `/etc/samba/smb.conf` (not package-owned); Avahi advertises the share
+  via `/etc/avahi/services/smb.service` so it shows up as `prometheus.local`
+- SMB account: `gurg` — set or reset with `sudo smbpasswd -a gurg`
+- Firewall: UFW already allows TCP 445 from `10.0.1.0/24`. mDNS (UDP 5353) is
+  not allowed yet, so name discovery needs that rule too
+- Caution: the share exposes the whole HDD, including `snapper-backup/` and
+  `home-snapper-backup/`. Anyone with the SMB credentials can delete backups.
 
 ---
 
@@ -161,43 +200,32 @@ Retention: 10 backups per config
 
 ### High priority
 
-- [ ] Create `home` Snapper config (commands ready)
 - [ ] Re-install updated systemd units for backup timer (`systemctl daemon-reload`)
-- [ ] Add `smartmontools` to bigkis for drive health monitoring
+- [x] Reboot into kernel 7.3.6 (done — nvidia 620.73.04 matches the loaded module)
+
+### Decommission (Plex → Jellyfin)
+
+- [ ] `systemctl disable --now plexmediaserver`
+- [ ] `sudo bigkis apply` — removes plex; **samba and avahi stay** (LAN share)
+- [ ] Allow mDNS so the share is discoverable by name:
+      `sudo ufw allow from 10.0.1.0/24 to any port 5353 proto udp`
+- [ ] Add Jellyfin to the LAN if wanted:
+      `sudo ufw allow from 10.0.1.0/24 to any port 8096 proto tcp`
 
 ### Gaming
 
-- [ ] Add to bigkis: `gamemode`, `lib32-gamemode`, `mangohud`, `lib32-mangohud`, `wine-staging`, `winetricks`, `lutris`
-- [ ] Configure Steam library at `/fast_games/steam`
-- [ ] Configure Lutris library at `/fast_games/lutris`
+- [ ] Configure Lutris library at `/fast_games/lutris` (Steam already uses
+      `/fast_games/SteamLibrary`)
 
-### Plex
+### Jellyfin
 
-- [ ] Add `plex-media-server` to AUR packages in bigkis
-- [ ] Enable: `sudo systemctl enable --now plexmediaserver`
-- [ ] Point libraries at `/srv/data/Videos`, `/srv/data/Pictures`, etc.
-
-### Networking
-
-- [ ] Add `avahi` to bigkis for SMB service discovery
-- [ ] Create `/etc/avahi/services/smb.service`
+- [ ] `sudo systemctl enable --now jellyfin`
+- [ ] Decide media location (`/srv/data` vs NVMe) and point libraries at it
 
 ---
 
-## Phase 2 — NAS drive pool (future)
+## Explicitly out of scope
 
-Architecture: `mergerfs + SnapRAID`
-Target: 2 parity + 4 data drives, incremental growth
-
-| Stage | Drives |
-|---|---|
-| A | 1 parity-class 6 TB + 1 data 6 TB |
-| B | +2 data 6 TB |
-| C | +1 parity-class 6 TB + 1 data 6 TB |
-
-- Parity drives: WD Red Plus / Seagate IronWolf (NAS-class)
-- Data drives: BarraCuda acceptable (budget)
-- Individual disk filesystems: XFS
-- Keep `sda` separate from pool (used for backups)
-- NVMe hosts OS, Plex metadata, transcode — not mixed into pool
-- Enclosure/DAS decision pending
+This machine is no longer a NAS. There is no drive pool, no network share, and
+no mDNS discovery. The HDD (`sda`) stays a single bulk disk: snapper backups
+plus general storage.

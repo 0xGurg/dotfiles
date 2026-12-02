@@ -30,7 +30,10 @@ packages = [
   "intel-ucode",
   "zram-generator",
   "openssh",
+
+  # Networking — LAN file sharing (SMB [data] share on /srv/data)
   "samba",
+  "avahi",
 
   # Bluetooth
   "bluez",
@@ -93,12 +96,12 @@ packages = [
   "neovim",
   "fnm",
   "pnpm",
+  "uv",
   "cmake",
   "opencode",
 
   # Applications
   "btop",
-  "ollama",
   "wireguard-tools",
   "bitwarden",
   "bitwarden-cli",
@@ -113,30 +116,28 @@ packages = [
   "wine-staging",
   "winetricks",
   "lutris",
-  "boosteroid",
   "steam",
   "gamescope",
   "discord",
-  "firefox",
+  "firefox-developer-edition",
 
   # Monitoring
   "smartmontools",
 
-  # Networking
-  "avahi",
+  # Media server
+  "jellyfin-server",
+  "jellyfin-web",
 ]
 ignored = []
 
 # =============================================================================
-# AUR — Foreign packages built via paru
+# AUR — Foreign packages built via yay (settings.aur_helper)
 # =============================================================================
 [aur]
 packages = [
   "bigkis-bin",
   "brave-bin",
-  "hyprlauncher-git",
   "zapzap",
-  "plex-media-server",
   # "howdy-git",  # TODO: blocked — python-dlib→CUDA build fails with GCC 16 / CUDA 13
 ]
 ignored = []
