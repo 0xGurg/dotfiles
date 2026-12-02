@@ -26,5 +26,7 @@ ProtectClock=yes
 ProtectHostname=yes
 RestrictNamespaces=yes
 RestrictRealtime=yes
-RestrictSUIDSGID=yes
+# RestrictSUIDSGID is intentionally NOT set: rsync -aHAXS must preserve setgid
+# directories (e.g. /var/lib/libuuid, 2775) and the sandbox would fail them
+# with EPERM, aborting the root backup.
 LockPersonality=yes
