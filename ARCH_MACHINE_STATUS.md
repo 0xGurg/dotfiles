@@ -116,7 +116,7 @@ Both `root` and `home` Snapper configs exist.
 | Config | Subvolume | Snapshot path |
 |---|---|---|
 | `root` | `/` | `/.snapshots/N/snapshot` |
-| `home` | `/home` | `/.snapshots/N/snapshot` |
+| `home` | `/home` | `/home/.snapshots/N/snapshot` |
 
 Snapshot retention on NVMe:
 
@@ -131,9 +131,14 @@ Snapshot retention on NVMe:
 ### Rsync backup — HDD
 
 Script: `scripts/snapper-rsync-backup.sh`
+Installed as: `/usr/local/libexec/snapper-rsync-backup.sh` (root-owned) plus
+`/usr/local/libexec/lib/ui.sh` — the unit never executes the dotfiles clone,
+which the user can write to
 Schedule: daily at 03:30 via systemd timer
 Method: `rsync -aHAXS --delete --link-dest=<previous>` per Snapper config
 Retention: 10 backups per config
+Hardening: `ProtectSystem=strict`, `ProtectHome=read-only`,
+`ReadWritePaths=/srv/data`, `NoNewPrivileges=yes`
 
 ```
 /srv/data/snapper-backup/           ← root snapshots

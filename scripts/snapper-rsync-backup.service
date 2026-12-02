@@ -5,6 +5,26 @@ RequiresMountsFor=/srv/data
 
 [Service]
 Type=oneshot
-ExecStart=/home/gurg/dotfiles/scripts/snapper-rsync-backup.sh
+# Runs from a root-owned location, never from the user-writable dotfiles clone.
+ExecStart=/usr/local/libexec/snapper-rsync-backup.sh
 Nice=19
 IOSchedulingClass=idle
+UMask=0022
+
+# Hardening: the job only needs to read snapshots and write /srv/data.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/data
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
