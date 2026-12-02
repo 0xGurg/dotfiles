@@ -100,7 +100,9 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 
 Declarative via **bigkis** at `~/.config/bigkis/system.toml`.
 
-Backends: pacman, AUR (`yay`), Flatpak, pnpm.
+Backends: pacman, AUR (`yay`), Flatpak, pnpm. bigkis also ships `cargo`,
+`pipx` and `goinstall` plugins that are not enabled here — add them to
+`[settings].enabled` if a tool needs one of those ecosystems.
 
 Apply with: `bigkis apply`
 
@@ -108,10 +110,11 @@ Apply with: `bigkis apply`
 list aligned with `Brewfile`: anything available on both platforms is declared
 in both.
 
-Imperative exceptions (not declarative, must be reinstalled manually):
-
-- `rtk` — installed to `~/.local/bin` via its own script
-  (`curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh`)
+There are no imperative installs left. `rtk` used to be a `curl | sh` install
+into `~/.local/bin`; it is now declared as AUR `rtk-bin` (the AUR also carries a
+source-build `rtk`). Note that non-interactive AUR applies cannot answer yay's
+sudo prompt — pre-authorize with `sudo -v` or install the built package with
+`pacman -U`.
 
 ---
 

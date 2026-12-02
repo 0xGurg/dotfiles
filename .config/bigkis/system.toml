@@ -142,6 +142,7 @@ ignored = []
 packages = [
   "bigkis-bin",
   "brave-bin",
+  "rtk-bin",
   "zapzap",
   # "howdy-git",  # TODO: blocked — python-dlib→CUDA build fails with GCC 16 / CUDA 13
 ]
