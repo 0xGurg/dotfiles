@@ -15,7 +15,7 @@
 | GPU (dGPU) | NVIDIA GTX 1650 Mobile / Max-Q (TU117M) |
 | OS disk | `nvme0n1` 476.9G ADATA SX8200PNP |
 | Data disk | `sda` 931.5G WD HDD |
-| Network | Realtek 1 GbE, IP `10.0.1.122/24` |
+| Network | WiFi `wlan0`, DHCP `10.0.1.180/24`; Realtek GbE `enp3s0f1` present but down |
 | Boot | UEFI, Secure Boot enabled |
 
 ---
@@ -45,7 +45,7 @@ All with `compress=zstd:3`, `ssd`, `discard=async`, `space_cache=v2`.
 
 | Subvolume | Mountpoint | Purpose |
 |---|---|---|
-| top-level | `/srv/data` | Backups + general bulk storage (no share) |
+| top-level | `/srv/data` | Snapper backups + bulk storage, shared read/write over SMB |
 
 Btrfs with `compress=zstd:3`, `discard=async`.
 
@@ -74,9 +74,9 @@ Btrfs with `compress=zstd:3`, `discard=async`.
   in as a dependency of `hyprlauncher-git`) made `hyprland-share-picker`
   segfault at startup (`Hyprtoolkit::IElement::setRepositioned`, SIGSEGV), so
   screen sharing silently did nothing — no picker, no portal error. Fixed
-  2026-12-02 by removing `hyprlauncher-git` and restoring `hyprtoolkit` from
-  `extra`. `hyprutils-git` and `hyprwire-git` are still installed and
-  soname-compatible; do not let a `-git` rebuild of `hyprtoolkit` back in.
+  2026-12-02: `hyprlauncher-git` removed and `hyprtoolkit`, `hyprutils` and
+  `hyprwire` all come from `extra` again. Keep the whole hypr stack on repo
+  packages; a `-git` rebuild changes ABI under binaries built against them.
 
 ---
 
@@ -85,10 +85,14 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 | Service | State | Notes |
 |---|---|---|
 | `ufw` | enabled, active | See firewall section above |
-| `snapper-timeline.timer` | enabled, active | Hourly root snapshots |
-| `snapper-cleanup.timer` | enabled, active | Prunes old root snapshots |
+| `snapper-timeline.timer` | enabled, active | Hourly root + home snapshots |
+| `snapper-cleanup.timer` | enabled, active | Prunes old snapshots |
 | `snapper-rsync-backup.timer` | enabled, active | Daily 03:30 rsync to HDD |
-| `pipewire` + `wireplumber` | — (user) | Audio routing |
+| `smb` + `nmb` | enabled, active | LAN file share (`[data]` → `/srv/data`) |
+| `avahi-daemon` | enabled, active | mDNS, publishes `prometheus.local` |
+| `jellyfin` | enabled, active | Media server, `0.0.0.0:8096` |
+| `pipewire` + `wireplumber` | socket-activated (user) | Audio routing |
+| `xdg-desktop-portal-hyprland` | active (user) | Screen sharing, Discord capture |
 
 ---
 
@@ -99,6 +103,10 @@ Declarative via **bigkis** at `~/.config/bigkis/system.toml`.
 Backends: pacman, AUR (`yay`), Flatpak, pnpm.
 
 Apply with: `bigkis apply`
+
+`bigkis status` currently reports `system matches declaration`. Keep the pacman
+list aligned with `Brewfile`: anything available on both platforms is declared
+in both.
 
 Imperative exceptions (not declarative, must be reinstalled manually):
 
@@ -160,7 +168,7 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
 
 ### What is protected
 
-- ✅ Root subvolume (system configs, packages, etc.)
+- ✅ Root subvolume (`/etc`, `/var`, system configuration)
 - ✅ `/home`
 
 ### What is NOT protected
@@ -182,16 +190,16 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
 
 ## Media server (Jellyfin)
 
-- Plex is still installed, enabled, and active — removal is pending, not done.
-  It runs with no libraries configured and the media dirs under `/srv/data`
-  are empty. Jellyfin replaces it.
-- Packages: `jellyfin-server`, `jellyfin-web` (both in `extra`) — declared in
-  bigkis, installed on the next `bigkis apply`.
-- Planned service: `sudo systemctl enable --now jellyfin`.
-- LAN access: UFW defaults to deny incoming, so allow TCP 8096 from
-  `10.0.1.0/24` or keep it localhost/reverse-proxy only.
-- Media location: TBD. `/srv/data` works and is ordinary storage, but it shares
-  the HDD with snapper backups — no quota separates the two.
+- `jellyfin-server` + `jellyfin-web` installed; `jellyfin` enabled and active,
+  listening on `0.0.0.0:8096`.
+- LAN: UFW allows TCP 8096 from `10.0.1.0/24`, so it answers on
+  `http://prometheus.local:8096` and `http://10.0.1.180:8096`.
+- Media: `/srv/data/Videos` (755, currently empty). Jellyfin runs as uid 959 and
+  reads world-readable files there without extra permissions.
+- Remaining: finish the web wizard (admin account) and add `/srv/data/Videos`
+  as a library.
+- Plex is gone: `plex-media-server` was dropped from the declaration and is
+  uninstalled. It never had libraries configured.
 
 ---
 
@@ -207,8 +215,8 @@ to the LAN.
 - Config: `/etc/samba/smb.conf` (not package-owned); Avahi advertises the share
   via `/etc/avahi/services/smb.service` so it shows up as `prometheus.local`
 - SMB account: `gurg` — set or reset with `sudo smbpasswd -a gurg`
-- Firewall: UFW already allows TCP 445 from `10.0.1.0/24`. mDNS (UDP 5353) is
-  not allowed yet, so name discovery needs that rule too
+- Firewall: UFW allows TCP 445 and UDP 5353 (mDNS) from `10.0.1.0/24`, so
+  clients can use `smb://prometheus.local/data` instead of an IP
 - Caution: the share exposes the whole HDD, including `snapper-backup/` and
   `home-snapper-backup/`. Anyone with the SMB credentials can delete backups.
 
@@ -216,34 +224,30 @@ to the LAN.
 
 ## Pending Setup
 
-### High priority
+### Jellyfin
 
-- [ ] Re-install updated systemd units for backup timer (`systemctl daemon-reload`)
-- [x] Reboot into kernel 7.3.6 (done — nvidia 620.73.04 matches the loaded module)
-
-### Decommission (Plex → Jellyfin)
-
-- [ ] `systemctl disable --now plexmediaserver`
-- [ ] `sudo bigkis apply` — removes plex; **samba and avahi stay** (LAN share)
-- [ ] Allow mDNS so the share is discoverable by name:
-      `sudo ufw allow from 10.0.1.0/24 to any port 5353 proto udp`
-- [ ] Add Jellyfin to the LAN if wanted:
-      `sudo ufw allow from 10.0.1.0/24 to any port 8096 proto tcp`
+- [ ] Finish the web wizard and create the admin account
+- [ ] Add `/srv/data/Videos` as a library — it is still empty, media to be copied
 
 ### Gaming
 
 - [ ] Configure Lutris library at `/fast_games/lutris` (Steam already uses
       `/fast_games/SteamLibrary`)
 
-### Jellyfin
+### Nice to have
 
-- [ ] `sudo systemctl enable --now jellyfin`
-- [ ] Decide media location (`/srv/data` vs NVMe) and point libraries at it
+- [ ] bigkis plans `add` forever for packages that are installed as dependencies
+      (it wants them explicit but installs with `--needed`, so the plan never
+      converges). `pacman -D --asexplicit` clears it until the plugin changes
+- [ ] Split `scripts/setup/` into shared / macOS / Arch so macOS-only steps stop
+      running (and no-oping) on Arch
 
 ---
 
 ## Explicitly out of scope
 
-This machine is no longer a NAS. There is no drive pool, no network share, and
-no mDNS discovery. The HDD (`sda`) stays a single bulk disk: snapper backups
-plus general storage.
+No drive pool and no replacement for the old NAS role: no mergerfs, no SnapRAID,
+no parity. The HDD (`sda1`) stays a single bulk disk for snapper backups and
+general storage. Sharing `/srv/data` over SMB with mDNS discovery, and serving
+Jellyfin from it, are deliberate and narrow exceptions — not a return to NAS
+duties.
