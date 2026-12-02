@@ -17,7 +17,7 @@
     "servers": {
       "playwright": {
         "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@latest"]
+        "command": ["pnpm", "dlx", "@playwright/mcp@latest"]
       },
       "Sanity": {
         "type": "remote",
