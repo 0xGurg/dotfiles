@@ -1,23 +1,17 @@
 #!/bin/bash
 set -euo pipefail
-# Environment variables setup (.env from .env.tmpl)
+# Environment variables (.env is machine-local, not templated)
 
 setup_env() {
-  print_status "Setting up environment variables..."
+  print_status "Checking environment file..."
 
   if [[ -f "$DOTFILES_DIR/.env" ]]; then
-    print_success ".env already exists"
+    print_success ".env already exists (mode $(stat -c '%a' "$DOTFILES_DIR/.env"))"
     return 0
   fi
 
-  if [[ ! -f "$DOTFILES_DIR/.env.tmpl" ]]; then
-    print_warning "No .env.tmpl found, skipping"
-    return 0
-  fi
-
-  cp "$DOTFILES_DIR/.env.tmpl" "$DOTFILES_DIR/.env"
-  chmod 600 "$DOTFILES_DIR/.env"
-  print_success "Created .env from .env.tmpl"
-  print_warning "Edit $DOTFILES_DIR/.env and fill in your secrets before using OpenCode"
-  print_warning "Or run: python3 $DOTFILES_DIR/scripts/inject-secrets.py (if using Bitwarden)"
+  print_warning "No .env present — it is gitignored and managed by hand"
+  print_warning "Create $DOTFILES_DIR/.env with mode 600 and add the keys you need"
+  print_warning "(previously rendered from .env.tmpl via Bitwarden; that template was removed)"
+  return 0
 }
