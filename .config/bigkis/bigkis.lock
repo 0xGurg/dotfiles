@@ -1,5 +1,5 @@
 schema_version = 1
-generated_at   = "2026-12-02T20:06:23Z"
+generated_at   = "2026-12-02T20:39:20Z"
 
 [pacman.atuin]
 version = "18.25.1-1"
@@ -40,6 +40,9 @@ version = "7.3-1"
 [pacman.cifs-utils]
 version = "7.9-1"
 
+[pacman.cloudflared]
+version = "2026.11.2-1"
+
 [pacman.cmake]
 version = "4.5.1-1"
 
@@ -72,6 +75,12 @@ version = "1.4.0-2"
 
 [pacman.git]
 version = "2.56.1-1"
+
+[pacman.github-cli]
+version = "2.106.0-1"
+
+[pacman.go]
+version = "2:1.27.4-1"
 
 [pacman.grub]
 version = "2:2.16-1"
@@ -151,6 +160,9 @@ version = "2.4.3-1"
 [pacman.openssh]
 version = "10.6p2-1"
 
+[pacman.openssl]
+version = "4.1.1-1"
+
 [pacman.pipewire]
 version = "1:1.6.12-1"
 
@@ -210,6 +222,9 @@ version = "2.4.1-1"
 
 [pacman.sudo]
 version = "1.9.17.p2-7"
+
+[pacman.tree-sitter-cli]
+version = "0.26.9-1"
 
 [pacman.ttf-hack-nerd]
 version = "3.5.1-2"

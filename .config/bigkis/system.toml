@@ -30,6 +30,7 @@ packages = [
   "intel-ucode",
   "zram-generator",
   "openssh",
+  "openssl",
 
   # Networking — LAN file sharing (SMB [data] share on /srv/data)
   "samba",
@@ -61,6 +62,7 @@ packages = [
 
   # Shell & CLI Tools
   "git",
+  "github-cli",
   "stow",
   "fastfetch",
   "starship",
@@ -94,6 +96,9 @@ packages = [
 
   # Development
   "neovim",
+  "go",
+  "tree-sitter-cli",
+  "cloudflared",
   "fnm",
   "pnpm",
   "uv",
