@@ -37,7 +37,6 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "ghostty"
 local fileManager = "nautilus"
-local menu        = "hyprlauncher"
 local browser     = "brave"
 
 
@@ -50,9 +49,7 @@ local browser     = "brave"
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Or execute your favorite apps at launch like this:
 --
-hl.on("hyprland.start", function()
-    hl.exec_cmd("quickshell")
-end)
+-- Session env import and hyprland-session.target start are built into Hyprland 0.57.
 
 
 -------------------------------
@@ -64,11 +61,21 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("TERMINAL", "ghostty")
--- Hybrid GPU: Intel i915 is auto-selected as the compositor GPU; NVIDIA stays offload-only (prime-run).
--- Do NOT set AQ_DRM_DEVICES to both cards: aquamarine will try to init the NVIDIA card and abort.
+-- Hybrid GPU. The panel is wired to the NVIDIA DP output, but i915 is boot_vga=1
+-- and aquamarine keeps picking it as primary, then cross-GPU blits onto the
+-- NVIDIA scanout buffer -> fails ("EGL verifyDestinationDMABUF: format is
+-- external-only", "Backend requires blit, but blit failed") -> black screen.
+-- GPU selection is done by the launcher wrappers instead of hardcoding a card
+-- here (card numbers move between boots; aquamarine does not resolve by-path
+-- symlinks -- AQ_DRM_DEVICES=/dev/dri/by-path/... => "Found no gpus to use"):
+--   hypr-nvidia  -> panel on NVIDIA DP (AQ_DRM_DEVICES=/dev/dri/card0)
+--   hypr-intel   -> panel on motherboard HDMI (i915, AQ_NO_MODIFIERS=1)
 hl.env("LIBVA_DRIVER_NAME", "iHD")
--- Coffee Lake + Mesa 26.3: Y_TILED_CCS scanout modifier stalls page-flips
-hl.env("AQ_NO_MODIFIERS", "1")
+-- Coffee Lake + Mesa 26.3: Y_TILED_CCS scanout modifier stalls page-flips.
+-- Intel-only: hypr-intel sets it. Do NOT set it globally -- on the NVIDIA KMS
+-- path aquamarine then allocates modifier-less buffers (gbm modifier INVALID)
+-- and drmModeAddFB2 fails: "Buffer failed to import to KMS" -> crash loop.
+-- hl.env("AQ_NO_MODIFIERS", "1")
 
 
 -----------------------
@@ -283,10 +290,19 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+
+-- Fullscreen
+hl.bind(mainMod .. " + F",       hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
+
+-- DMS (datu-shell) binds
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("dms ipc call spotlight toggle"))
+hl.bind(mainMod .. " + D",     hl.dsp.exec_cmd("dms ipc call dash toggle overview"))
+hl.bind(mainMod .. " + N",     hl.dsp.exec_cmd("dms ipc call control-center toggle"))
+hl.bind(mainMod .. " + L",     hl.dsp.exec_cmd("dms ipc call lock lock"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -369,9 +385,6 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
--- Quickshell bar/sidebar blur (matches WlrLayershell.namespace)
-hl.layer_rule({ name = "qs-bar-blur",     match = { namespace = "quickshell:bar" },     blur = true, ignore_alpha = 0.79 })
-hl.layer_rule({ name = "qs-sidebar-blur", match = { namespace = "quickshell:sidebar" }, blur = true, ignore_alpha = 0.79 })
 
 -- Hyprland-run windowrule
 hl.window_rule({
@@ -381,3 +394,12 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- DMS managed fragments (generated in ~/.config/hypr/dms/, included by DMS)
+require("dms.input")
+require("dms.layout")
+require("dms.windowrules")
+require("dms.outputs")
+require("dms.binds")
+require("dms.binds-user")
+
