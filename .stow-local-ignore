@@ -21,6 +21,9 @@
 \.tmpl$
 
 # Local secrets and generated app state
+# ~/.ssh/config is host-local (107 B, mode 600) and must not be replaced by the
+# repo copy (1306 B); keep the template in the repo, ignore it on stow.
+^/\.ssh/config$
 ^/\.env$
 ^/\.config/opencode/node_modules
 ^/\.config/opencode/package-lock\.json$

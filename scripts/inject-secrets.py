@@ -127,8 +127,12 @@ def ensure_session():
 
     check = bw_run("unlock", "--check")
     if check.returncode == 0:
-        success("Bitwarden vault is unlocked")
-        return session
+        if session:
+            success("Bitwarden vault is unlocked")
+            return session
+        error("Vault reports unlocked, but BW_SESSION is not set")
+        error('Export one first: export BW_SESSION="$(bw unlock --raw)"')
+        sys.exit(1)
 
     result = bw_run("status")
     try:
@@ -160,6 +164,11 @@ def ensure_session():
 
 
 def inject_secrets(session, config):
+    if not config.get("fields"):
+        status("No fields declared in secrets.jsonc — skipping template rendering")
+        status("(.env is left untouched; it is gitignored and managed by hand)")
+        return True
+
     status("Fetching secrets from Bitwarden...")
 
     secrets_item = config["secrets_item"]
@@ -177,25 +186,82 @@ def inject_secrets(session, config):
             missing.append(field_name)
 
     if missing:
-        warning(f"Missing fields in '{secrets_item}': {', '.join(missing)}")
+        error(f"Missing fields in '{secrets_item}': {', '.join(missing)}")
+        error("Refusing to render templates — that would blank out working secrets")
+        error(f"Fill those fields in the Bitwarden item and re-run")
+        return False
 
     status("Rendering templates...")
     for tmpl in DOTFILES.rglob("*.tmpl"):
         content = tmpl.read_text()
+        if not content.strip():
+            warning(f"{tmpl.name} is empty — skipping (it would blank the output)")
+            continue
         for key, val in values.items():
             content = content.replace(f"{{{{{key}}}}}", val)
         
         remaining = re.findall(r'\{\{(\w+)\}\}', content)
-        if remaining:
-            warning(f"Unresolved placeholders in {tmpl}: {', '.join(remaining)}")
-            
         output = tmpl.with_suffix("")
+        if remaining:
+            error(f"Unresolved placeholders in {tmpl.name}: {', '.join(sorted(set(remaining)))}")
+            error(f"Refusing to write {output} — it would replace real values with placeholders")
+            return False
+
         output.write_text(content)
         output.chmod(0o600)
         success(f"Rendered: {output}")
 
     success("All templates rendered")
     return True
+
+
+SSH_BLOCK_BEGIN = "# >>> dotfiles:inject-secrets >>>"
+SSH_BLOCK_END = "# <<< dotfiles:inject-secrets <<<"
+
+
+def write_ssh_config(config):
+    """Maintain an IdentityFile block at the end of ~/.ssh/config.
+
+    Entries come from the optional "ssh_config" key in secrets.jsonc, e.g.
+      { "host": "*", "identity": "prometheus" }
+    Keys that were not injected on this host are skipped.
+    """
+    entries = config.get("ssh_config") or []
+    if not entries:
+        return
+
+    ssh_dir = Path.home() / ".ssh"
+    cfg = ssh_dir / "config"
+    existing = cfg.read_text() if cfg.exists() else ""
+
+    if SSH_BLOCK_BEGIN in existing:
+        try:
+            start = existing.index(SSH_BLOCK_BEGIN)
+            end = existing.index(SSH_BLOCK_END) + len(SSH_BLOCK_END)
+            existing = (existing[:start] + existing[end:]).rstrip("\n")
+        except ValueError:
+            warning("Found a broken managed block in ~/.ssh/config — leaving it alone")
+            return
+
+    block = [SSH_BLOCK_BEGIN]
+    written = 0
+    for entry in entries:
+        host = entry.get("host", "*")
+        ident = entry.get("identity", "")
+        if not ident or not (ssh_dir / ident).exists():
+            warning(f"Skipping ssh_config entry for '{host}': ~/.ssh/{ident or '?'} not injected here")
+            continue
+        block += [f"Host {host}", f"    IdentityFile ~/.ssh/{ident}"]
+        written += 1
+
+    if not written:
+        return
+
+    block.append(SSH_BLOCK_END)
+    text = (existing.strip() + "\n\n" if existing.strip() else "") + "\n".join(block) + "\n"
+    cfg.write_text(text)
+    cfg.chmod(0o600)
+    success(f"Updated ~/.ssh/config ({written} managed entr{'y' if written == 1 else 'ies'})")
 
 
 def inject_ssh(session, config, hostname):
@@ -284,11 +350,15 @@ def main():
     result = bw_run("sync", "--session", session)
     if result.returncode != 0:
         error(f"Bitwarden sync failed: {result.stderr.strip() if result.stderr else 'unknown error'}")
+        error("invalid_grant means the login token is stale/revoked, not a wrong password.")
+        error("Recover with: bw logout && bw login && export BW_SESSION=\"$(bw unlock --raw)\"")
         sys.exit(1)
     success("Vault synced")
 
-    inject_secrets(session, config)
+    if not inject_secrets(session, config):
+        sys.exit(1)
     inject_ssh(session, config, hostname)
+    write_ssh_config(config)
 
     print()
     success("All secrets injected!")

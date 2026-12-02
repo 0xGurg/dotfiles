@@ -32,6 +32,22 @@ setup_symlinks() {
   local BACKUP_DIR
   BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
+  # Stow's ignore list also governs what setup may move aside. Anything stow
+  # will never link (e.g. ~/.ssh/config, ~/.config/opencode/opencode-quota/)
+  # must be left alone: backing it up would delete it from its real location
+  # with nothing to replace it.
+  stow_ignores() {
+    local rel="$1" pat
+    [[ -f "$DOTFILES_DIR/.stow-local-ignore" ]] || return 1
+    while IFS= read -r pat || [[ -n "$pat" ]]; do
+      [[ -z "$pat" || "$pat" == \#* ]] && continue
+      if [[ "/$rel" =~ $pat ]]; then
+        return 0
+      fi
+    done < "$DOTFILES_DIR/.stow-local-ignore"
+    return 1
+  }
+
   has_symlink_ancestor() {
     local check="$1"
     while [[ "$check" != "/" && "$check" != "$HOME" ]]; do
@@ -45,6 +61,10 @@ setup_symlinks() {
 
   backup_existing() {
     local target="$1" rel="$2"
+
+    if stow_ignores "$rel"; then
+      return
+    fi
 
     if [[ -L "$target" ]]; then
       return
