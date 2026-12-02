@@ -1,5 +1,5 @@
 schema_version = 1
-generated_at   = "2026-12-02T17:06:37Z"
+generated_at   = "2026-12-02T20:06:23Z"
 
 [pacman.atuin]
 version = "18.25.1-1"
@@ -260,7 +260,7 @@ version = "0.8.0-2"
 version = "0.8.0-1"
 
 [aur.brave-bin]
-version = "1:1.100.59-1"
+version = "1:1.100.62-1"
 
 [aur.zapzap]
 version = "7.5.1-1"
