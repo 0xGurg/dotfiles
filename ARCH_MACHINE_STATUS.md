@@ -204,14 +204,25 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
 - LAN: UFW allows TCP 8096 from `10.0.1.0/24`, so it answers on
   `http://prometheus.local:8096` and `http://10.0.1.180:8096`.
 - Media: `/srv/data/Videos` (~7.9 GB, `Anime/` library), added as a library.
-- Hardware transcoding: VA-API on the **Intel iGPU**, `/dev/dri/renderD129`
-  (`iHD` driver; `intel-media-driver` + `jellyfin-ffmpeg`). `jellyfin` is in the
-  `render` and `video` groups. Configured in `/etc/jellyfin/encoding.xml`:
-  `HardwareAccelerationType=vaapi`, `VaapiDevice=/dev/dri/renderD129`,
-  `EnableHardwareEncoding=true`. Startup log confirms:
-  `VAAPI device /dev/dri/renderD129 is Intel GPU (iHD)`.
-  `renderD128` is the NVIDIA node used by the compositor — don't point Jellyfin
-  at it. HDR tonemapping is left off (UHD 630 support is limited).
+- Hardware transcoding: VA-API on the **Intel iGPU**. `jellyfin` is in the
+  `render` + `video` groups; `/etc/jellyfin/encoding.xml` has
+  `HardwareAccelerationType=vaapi`, `EnableHardwareEncoding=true`.
+- Jellyfin's VAAPI filter (`hwupload_vaapi`) ignores `VaapiDevice` and opens the
+  **first** DRM render node — NVIDIA `renderD128` here — so a correct
+  `VaapiDevice` alone still fails with `iHD_drv_video.so init failed`.
+  Fixed with a unit drop-in `/etc/systemd/system/jellyfin.service.d/dri.conf`:
+
+  ```
+  [Service]
+  PrivateMounts=yes
+  BindPaths=/dev/dri/renderD129:/dev/dri/renderD128
+  ```
+
+  Inside the service, `renderD128` **is** the Intel GPU, so both the device and
+  the filter land on iHD. This also survives re-saving the Playback page in the
+  UI (which rewrites `VaapiDevice` back to the default).
+- UHD 630 capabilities: H.264/HEVC 8/10-bit decode+encode, VP9 decode, no AV1
+  decode. HDR tonemapping is left off (Gen9.5 support is limited).
 - Plex is gone: `plex-media-server` was dropped from the declaration and is
   uninstalled. It never had libraries configured.
 
