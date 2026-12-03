@@ -1,6 +1,6 @@
 # Arch Machine Status
 
-> Last updated: 2026-12-02
+> Last updated: 2026-12-03
 >
 > Roles: personal workstation / gaming / media server (Jellyfin) / LAN file
 > share (SMB on `/srv/data`)
@@ -98,7 +98,8 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 
 ## Package Management
 
-Declarative via **bigkis** at `~/.config/bigkis/system.toml`.
+Declarative via **bigkis** at `~/.config/bigkis/system.toml`
+(`bigkis-bin` v0.8.0, `/usr/bin/bigkis` — no shadowing copy in `/usr/local/bin`).
 
 Backends: pacman, AUR (`yay`), Flatpak, pnpm. bigkis also ships `cargo`,
 `pipx` and `goinstall` plugins that are not enabled here — add them to
@@ -204,8 +205,8 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
   `http://prometheus.local:8096` and `http://10.0.1.180:8096`.
 - Media: `/srv/data/Videos` (755, currently empty). Jellyfin runs as uid 959 and
   reads world-readable files there without extra permissions.
-- Remaining: finish the web wizard (admin account) and add `/srv/data/Videos`
-  as a library.
+- Remaining: nothing — the wizard is done and `/srv/data/Videos` is added as a
+  library. That directory is still empty, so there is nothing to play yet.
 - Plex is gone: `plex-media-server` was dropped from the declaration and is
   uninstalled. It never had libraries configured.
 
@@ -232,11 +233,6 @@ to the LAN.
 
 ## Pending Setup
 
-### Jellyfin
-
-- [ ] Finish the web wizard and create the admin account
-- [ ] Add `/srv/data/Videos` as a library — it is still empty, media to be copied
-
 ### Gaming
 
 - [ ] Configure Lutris library at `/fast_games/lutris` (Steam already uses
@@ -244,9 +240,6 @@ to the LAN.
 
 ### Nice to have
 
-- [ ] bigkis plans `add` forever for packages that are installed as dependencies
-      (it wants them explicit but installs with `--needed`, so the plan never
-      converges). `pacman -D --asexplicit` clears it until the plugin changes
 - [ ] Split `scripts/setup/` into shared / macOS / Arch so macOS-only steps stop
       running (and no-oping) on Arch
 
