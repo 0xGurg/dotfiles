@@ -61,6 +61,14 @@ Btrfs with `compress=zstd:3`, `discard=async`.
 ## Desktop
 
 - **Compositor**: Hyprland (Wayland)
+- **Shell**: DMS (`dms.service`). It generates `~/.config/hypr/dms/layout.lua`,
+  which is loaded after `hyprland.lua` and therefore wins for
+  `general`/`decoration` — live values are `gaps 4/4`, `border_size 2`,
+  `rounding 8`. Tune those in DMS, not in `hyprland.lua`.
+- **Focus ring**: DMS draws it with `focusRingColor = #7e9cd8` (matches the
+  Hyprland `col.active_border`), width `1.5`. Stored in
+  `~/.config/dms/settings.json`; change live with
+  `dms ipc call settings set focusRingColor "#rrggbb"`.
 - **Terminal**: Ghostty
 - **NVIDIA driver**: `nvidia-open` 620.73.04, `nvidia-utils` + `lib32-nvidia-utils`
 - **Mesa**: 26.3.1 (Intel iGPU)
