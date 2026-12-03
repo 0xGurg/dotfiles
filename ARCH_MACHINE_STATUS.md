@@ -223,6 +223,9 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
   UI (which rewrites `VaapiDevice` back to the default).
 - UHD 630 capabilities: H.264/HEVC 8/10-bit decode+encode, VP9 decode, no AV1
   decode. HDR tonemapping is left off (Gen9.5 support is limited).
+  Hardware **decoding** is enabled for `h264`, `hevc`, `vp9`, `vc1`; without
+  `hevc` in that list a 10-bit HEVC file decodes on CPU (300%+ ffmpeg) and only
+  the encode runs on the iGPU.
 - Plex is gone: `plex-media-server` was dropped from the declaration and is
   uninstalled. It never had libraries configured.
 
