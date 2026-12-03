@@ -203,10 +203,15 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
   listening on `0.0.0.0:8096`.
 - LAN: UFW allows TCP 8096 from `10.0.1.0/24`, so it answers on
   `http://prometheus.local:8096` and `http://10.0.1.180:8096`.
-- Media: `/srv/data/Videos` (755, currently empty). Jellyfin runs as uid 959 and
-  reads world-readable files there without extra permissions.
-- Remaining: nothing — the wizard is done and `/srv/data/Videos` is added as a
-  library. That directory is still empty, so there is nothing to play yet.
+- Media: `/srv/data/Videos` (~7.9 GB, `Anime/` library), added as a library.
+- Hardware transcoding: VA-API on the **Intel iGPU**, `/dev/dri/renderD129`
+  (`iHD` driver; `intel-media-driver` + `jellyfin-ffmpeg`). `jellyfin` is in the
+  `render` and `video` groups. Configured in `/etc/jellyfin/encoding.xml`:
+  `HardwareAccelerationType=vaapi`, `VaapiDevice=/dev/dri/renderD129`,
+  `EnableHardwareEncoding=true`. Startup log confirms:
+  `VAAPI device /dev/dri/renderD129 is Intel GPU (iHD)`.
+  `renderD128` is the NVIDIA node used by the compositor — don't point Jellyfin
+  at it. HDR tonemapping is left off (UHD 630 support is limited).
 - Plex is gone: `plex-media-server` was dropped from the declaration and is
   uninstalled. It never had libraries configured.
 
