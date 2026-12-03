@@ -75,6 +75,7 @@ packages = [
   "brightnessctl",
   "playerctl",
   "jq",
+  "wl-clipboard",
   "zsh-autosuggestions",
   "zsh-syntax-highlighting",
   "rclone",

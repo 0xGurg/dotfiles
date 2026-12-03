@@ -1,5 +1,5 @@
 schema_version = 1
-generated_at   = "2026-12-03T07:14:36Z"
+generated_at   = "2026-12-03T07:40:15Z"
 
 [pacman.atuin]
 version = "18.25.1-1"
@@ -258,6 +258,9 @@ version = "1.0.20260223-1"
 
 [pacman.wireplumber]
 version = "0.5.19-1"
+
+[pacman.wl-clipboard]
+version = "1:2.3.0-1"
 
 [pacman.xdg-desktop-portal-hyprland]
 version = "1.5.0-2"
