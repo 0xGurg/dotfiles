@@ -112,6 +112,8 @@ packages = [
   "bitwarden-cli",
   "flatpak",
   "nautilus",
+  "vlc",
+  "vlc-plugins-all",
 
   # Gaming
   "gamemode",
