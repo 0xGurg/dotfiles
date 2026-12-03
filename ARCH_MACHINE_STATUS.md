@@ -226,6 +226,9 @@ Run 2026-12-02: latest root backup checksum-compared against its source snapshot
   Hardware **decoding** is enabled for `h264`, `hevc`, `vp9`, `vc1`; without
   `hevc` in that list a 10-bit HEVC file decodes on CPU (300%+ ffmpeg) and only
   the encode runs on the iGPU.
+- Verified 2026-12-03 on a 1080p HEVC 10-bit file: ffmpeg runs
+  `-hwaccel vaapi -hwaccel_output_format vaapi … scale_vaapi … h264_vaapi`,
+  opens only `/dev/dri/renderD129`, and sits around 30% CPU instead of 350%.
 - Plex is gone: `plex-media-server` was dropped from the declaration and is
   uninstalled. It never had libraries configured.
 
