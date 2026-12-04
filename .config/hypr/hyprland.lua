@@ -403,3 +403,7 @@ require("dms.outputs")
 require("dms.binds")
 require("dms.binds-user")
 
+
+-- DMS's generated layout.lua sets gaps_out = 4 for all sides (it is required
+-- above, so it wins). Add a little more air at the top, under the bar.
+hl.config({ general = { gaps_out = { top = 5, right = 4, bottom = 4, left = 4 } } })
